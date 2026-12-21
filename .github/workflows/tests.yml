@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_DB: stocks_ventes
+          POSTGRES_USER: stocks_app
+          POSTGRES_PASSWORD: ci-seulement
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stocks_app -d stocks_ventes"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      # Valeurs jetables, propres à l'intégration continue
+      DJANGO_SECRET_KEY: ci-cle-non-secrete
+      POSTGRES_DB: stocks_ventes
+      POSTGRES_USER: stocks_app
+      POSTGRES_PASSWORD: ci-seulement
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest --cov=core --cov=ml --cov-report=term --cov-fail-under=80

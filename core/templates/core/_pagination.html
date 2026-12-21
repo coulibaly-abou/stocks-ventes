@@ -1,0 +1,5 @@
+<div class="pagination">
+  {% if page.has_previous %}<a href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
+  <span class="doux">Page {{ page.number }} / {{ page.paginator.num_pages }} ({{ page.paginator.count }} éléments)</span>
+  {% if page.has_next %}<a href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page.next_page_number }}">Suivant →</a>{% endif %}
+</div>

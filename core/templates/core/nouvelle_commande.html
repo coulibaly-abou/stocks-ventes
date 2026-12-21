@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle commande{% endblock %}
+{% block contenu %}
+<h1>Nouvelle commande</h1>
+<form method="post" class="carte">{% csrf_token %}
+  <p>{{ formulaire.client.label_tag }} {{ formulaire.client }}</p>
+  {{ lignes.management_form }}
+  {{ lignes.non_form_errors }}
+  <table>
+    <tr><th>Référence</th><th>Quantité</th></tr>
+    {% for ligne in lignes %}
+    <tr><td>{{ ligne.reference }}</td><td>{{ ligne.quantite }}{{ ligne.non_field_errors }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="doux">La commande est créée en brouillon ; le stock est vérifié dès maintenant, puis à nouveau à la validation.</p>
+  <button type="submit">Créer la commande</button>
+</form>
+{% endblock %}

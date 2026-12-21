@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}Produits{% endblock %}
+{% block contenu %}
+<h1>Produits</h1>
+<form class="ligne" method="get" style="margin-bottom:1rem">
+  <input name="q" value="{{ q }}" placeholder="Référence ou nom">
+  <label><input type="checkbox" name="alerte" value="1" {% if request.GET.alerte %}checked{% endif %}> En alerte</label>
+  <button type="submit">Filtrer</button>
+</form>
+<table>
+  <tr><th>Référence</th><th>Nom</th><th>Catégorie</th><th class="n">Prix</th><th class="n">Stock</th><th class="n">Seuil</th><th></th></tr>
+  {% for p in page %}
+  <tr>
+    <td><a href="{% url 'produit' p.pk %}">{{ p.reference }}</a></td><td>{{ p.nom }}</td><td>{{ p.categorie.nom }}</td>
+    <td class="n">{{ p.prix_vente }}</td><td class="n">{{ p.stock }}</td><td class="n">{{ p.seuil_alerte }}</td>
+    <td>{% if not p.actif %}<span class="badge">inactif</span>{% elif p.stock <= p.seuil_alerte %}<span class="badge alerte">alerte</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7">Aucun produit.</td></tr>
+  {% endfor %}
+</table>
+{% include "core/_pagination.html" %}
+{% endblock %}

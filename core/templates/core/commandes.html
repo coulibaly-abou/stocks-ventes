@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}Commandes{% endblock %}
+{% block contenu %}
+<h1>Commandes</h1>
+<form class="ligne" method="get" style="margin-bottom:1rem">
+  <select name="statut"><option value="">Tous les statuts</option>
+    {% for valeur, libelle in statuts %}<option value="{{ valeur }}" {% if valeur == statut %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filtrer</button>
+  <a class="bouton" href="{% url 'nouvelle_commande' %}">Nouvelle commande</a>
+</form>
+<table>
+  <tr><th>N°</th><th>Date</th><th>Client</th><th>Type</th><th>Statut</th></tr>
+  {% for c in page %}
+  <tr><td><a href="{% url 'commande' c.pk %}">{{ c.numero|default:c.pk }}</a></td><td>{{ c.date|date:"d/m/Y H:i" }}</td>
+      <td>{{ c.client.code|default:"—" }}</td><td>{{ c.get_type_display }}</td>
+      <td><span class="badge {{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="5">Aucune commande.</td></tr>
+  {% endfor %}
+</table>
+{% include "core/_pagination.html" %}
+{% endblock %}

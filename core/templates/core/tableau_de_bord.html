@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Tableau de bord</h1>
+<div class="grille">
+  <div class="carte"><div class="doux">Produits actifs</div><div class="chiffre">{{ nb_actifs }}</div></div>
+  <div class="carte"><div class="doux">Produits en alerte</div><div class="chiffre" style="color:var(--alerte)">{{ nb_alertes }}</div></div>
+  <div class="carte"><div class="doux">Valeur du stock (au coût)</div><div class="chiffre">{{ valeur_stock|floatformat:"0g" }} £</div></div>
+  <div class="carte"><div class="doux">Commandes en brouillon</div><div class="chiffre">{{ brouillons }}</div></div>
+</div>
+{% if est_metier %}
+<p><a class="bouton" href="{% url 'nouvelle_commande' %}">Nouvelle commande</a></p>
+<div class="carte">
+  <h2 style="font-size:1.1rem">Dernières commandes</h2>
+  <table>
+    <tr><th>N°</th><th>Date</th><th>Client</th><th>Type</th><th>Statut</th></tr>
+    {% for c in dernieres %}
+    <tr><td><a href="{% url 'commande' c.pk %}">{{ c.numero|default:c.pk }}</a></td><td>{{ c.date|date:"d/m/Y H:i" }}</td>
+        <td>{{ c.client.code|default:"—" }}</td><td>{{ c.get_type_display }}</td>
+        <td><span class="badge {{ c.statut }}">{{ c.get_statut_display }}</span></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if est_direction and not est_metier %}
+<p class="doux">Le tableau de bord de la direction est dans Power BI (compte <code>bi_reader</code>).</p>
+{% endif %}
+{% endblock %}

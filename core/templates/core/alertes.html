@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Alertes{% endblock %}
+{% block contenu %}
+<h1>Produits à réapprovisionner</h1>
+<p class="doux">Produits actifs dont le stock est inférieur ou égal au seuil de réapprovisionnement.</p>
+<table>
+  <tr><th>Référence</th><th>Nom</th><th>Fournisseur</th><th class="n">Stock</th><th class="n">Seuil</th><th class="n">À commander</th></tr>
+  {% for p, quantite in lignes %}
+  <tr><td><a href="{% url 'produit' p.pk %}">{{ p.reference }}</a></td><td>{{ p.nom }}</td><td>{{ p.fournisseur.nom }}</td>
+      <td class="n">{{ p.stock }}</td><td class="n">{{ p.seuil_alerte }}</td><td class="n"><strong>{{ quantite }}</strong></td></tr>
+  {% empty %}<tr><td colspan="6">Aucune alerte.</td></tr>
+  {% endfor %}
+</table>
+{% include "core/_pagination.html" %}
+{% endblock %}

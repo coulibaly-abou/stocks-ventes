@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+.env
+db.sqlite3
+data/raw
+staticfiles
+__pycache__
+.pytest_cache

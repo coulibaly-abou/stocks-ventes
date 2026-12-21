@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets
+.env
+
+# Django
+db.sqlite3
+staticfiles/
+
+# Données brutes (téléchargées par la commande import_ventes)
+data/raw/
+
+# Power BI : fichiers temporaires
+powerbi/*.pbix.bak
+~$*
+
+# Document de cours (non publié)
+Cahiers des charges*.pdf

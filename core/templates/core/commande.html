@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titre %}Commande {{ commande.numero|default:commande.pk }}{% endblock %}
+{% block contenu %}
+<h1>Commande {{ commande.numero|default:commande.pk }} <span class="badge {{ commande.statut }}">{{ commande.get_statut_display }}</span></h1>
+<p class="doux">{{ commande.get_type_display }} du {{ commande.date|date:"d/m/Y H:i" }}
+  — client {{ commande.client.code|default:"non renseigné" }}{% if commande.client %} ({{ commande.client.pays }}){% endif %}</p>
+<table>
+  <tr><th>Référence</th><th>Produit</th><th class="n">Quantité</th><th class="n">Prix unitaire</th><th class="n">Montant</th></tr>
+  {% for l in commande.lignes.all %}
+  <tr><td><a href="{% url 'produit' l.produit.pk %}">{{ l.produit.reference }}</a></td><td>{{ l.produit.nom }}</td>
+      <td class="n">{{ l.quantite }}</td><td class="n">{{ l.prix_unitaire }}</td><td class="n">{{ l.montant }}</td></tr>
+  {% endfor %}
+  <tr><th colspan="4" class="n">Total</th><th class="n">{{ commande.total }}</th></tr>
+</table>
+{% if commande.type == "VENTE" %}
+<p style="display:flex;gap:.5rem;margin-top:1rem">
+  {% if commande.statut == "BROUILLON" %}
+  <form method="post" action="{% url 'transition_commande' commande.pk 'valider' %}">{% csrf_token %}<button type="submit">Valider et sortir le stock</button></form>
+  {% endif %}
+  {% if commande.statut != "ANNULEE" %}
+  <form method="post" action="{% url 'transition_commande' commande.pk 'annuler' %}">{% csrf_token %}<button class="secondaire" type="submit">Annuler{% if commande.statut == "VALIDEE" %} (remet le stock){% endif %}</button></form>
+  {% endif %}
+</p>
+{% endif %}
+{% endblock %}

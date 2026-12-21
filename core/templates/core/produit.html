@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titre %}{{ produit.reference }}{% endblock %}
+{% block contenu %}
+<h1>{{ produit.reference }} — {{ produit.nom }}</h1>
+<div class="grille">
+  <div class="carte"><div class="doux">Stock</div><div class="chiffre">{{ stock }}</div>
+    {% if en_alerte %}<span class="badge alerte">sous le seuil ({{ produit.seuil_alerte }})</span>{% endif %}</div>
+  <div class="carte"><div class="doux">Prix de vente / coût</div><div class="chiffre">{{ produit.prix_vente }} / {{ produit.cout_achat }}</div></div>
+  <div class="carte"><div class="doux">Fournisseur</div><div>{{ produit.fournisseur.nom }}</div>
+    <div class="doux">délai {{ produit.fournisseur.delai_livraison_jours }} jours</div></div>
+  <div class="carte"><div class="doux">Catégorie</div><div>{{ produit.categorie.nom }}</div></div>
+</div>
+
+{% if reappro %}
+<div class="carte">
+  <h2 style="font-size:1.1rem">Prévision des ventes (4 semaines)</h2>
+  {% if reappro.previsions %}
+  <table>
+    <tr><th>Semaine du</th><th class="n">Quantité prévue</th><th>Modèle</th></tr>
+    {% for p in reappro.previsions %}<tr><td>{{ p.semaine|date:"d/m/Y" }}</td><td class="n">{{ p.quantite_prevue }}</td><td>{{ p.version_modele }}</td></tr>{% endfor %}
+  </table>
+  <p>Quantité proposée à la commande : <strong>{{ reappro.quantite_a_commander }}</strong>
+    <span class="doux">(demande prévue sur {{ reappro.couverture_jours }} jours + seuil de sécurité − stock)</span></p>
+  {% else %}<p class="doux">Pas de prévision pour ce produit (historique trop court ou produit inactif).</p>{% endif %}
+</div>
+
+<div class="carte">
+  <h2 style="font-size:1.1rem">Enregistrer un mouvement</h2>
+  <form class="ligne" method="post">{% csrf_token %}
+    {{ formulaire.type }} {{ formulaire.quantite }} {{ formulaire.commentaire }}
+    <button type="submit">Enregistrer</button>
+  </form>
+  <p class="doux">{{ formulaire.quantite.help_text }}</p>
+  {{ formulaire.non_field_errors }}
+</div>
+{% endif %}
+
+<div class="carte">
+  <h2 style="font-size:1.1rem">Derniers mouvements</h2>
+  <table>
+    <tr><th>Date</th><th>Type</th><th class="n">Quantité</th><th>Commande</th><th>Commentaire</th></tr>
+    {% for m in mouvements %}
+    <tr><td>{{ m.date|date:"d/m/Y H:i" }}</td><td>{{ m.get_type_display }}</td><td class="n">{{ m.quantite|stringformat:"+d" }}</td>
+        <td>{% if m.commande %}<a href="{% url 'commande' m.commande.pk %}">{{ m.commande.numero|default:m.commande.pk }}</a>{% endif %}</td>
+        <td>{{ m.commentaire }}</td></tr>
+    {% empty %}<tr><td colspan="5">Aucun mouvement.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
